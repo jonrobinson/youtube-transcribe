@@ -1,0 +1,15 @@
+pyproject.toml
+src/check_captions.py
+src/common.py
+src/email_notification.py
+src/extract_text.py
+src/format_chatgpt.py
+src/resolve_input.py
+src/transcribe_audio.py
+src/fetch_captions/app.py
+src/yt_transcribe_cli.egg-info/PKG-INFO
+src/yt_transcribe_cli.egg-info/SOURCES.txt
+src/yt_transcribe_cli.egg-info/dependency_links.txt
+src/yt_transcribe_cli.egg-info/entry_points.txt
+src/yt_transcribe_cli.egg-info/requires.txt
+src/yt_transcribe_cli.egg-info/top_level.txt

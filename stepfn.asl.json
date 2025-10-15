@@ -1,0 +1,60 @@
+{
+  "Comment": "YouTube captions pipeline",
+  "StartAt": "ResolveInput",
+  "States": {
+    "ResolveInput": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${self:provider.region}:${aws:accountId}:function:yt-transcribe-${self:provider.stage}-resolveInput",
+      "ResultPath": "$",
+      "Next": "FetchCaptions"
+    },
+    "FetchCaptions": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${self:provider.region}:${aws:accountId}:function:yt-transcribe-${self:provider.stage}-fetchCaptions",
+      "ResultPath": "$",
+      "Next": "CheckCaptions"
+    },
+    "CheckCaptions": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${self:provider.region}:${aws:accountId}:function:yt-transcribe-${self:provider.stage}-checkCaptions",
+      "ResultPath": "$.check",
+      "Next": "HasCaptions?"
+    },
+    "HasCaptions?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.check.has",
+          "BooleanEquals": true,
+          "Next": "ExtractText"
+        }
+      ],
+      "Default": "TranscribeAudio"
+    },
+    "TranscribeAudio": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${self:provider.region}:${aws:accountId}:function:yt-transcribe-${self:provider.stage}-transcribeAudio",
+      "ResultPath": "$",
+      "Next": "ExtractText"
+    },
+    "ExtractText": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${self:provider.region}:${aws:accountId}:function:yt-transcribe-${self:provider.stage}-extractText",
+      "ResultPath": "$.extract",
+      "Next": "FormatForChatGPT"
+    },
+    "FormatForChatGPT": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${self:provider.region}:${aws:accountId}:function:yt-transcribe-${self:provider.stage}-formatForChatGPT",
+      "ResultPath": "$.chatgpt",
+      "Next": "EmailNotification"
+    },
+    "EmailNotification": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:${self:provider.region}:${aws:accountId}:function:yt-transcribe-${self:provider.stage}-emailNotification",
+      "End": true
+    }
+  }
+}
+
+

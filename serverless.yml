@@ -1,0 +1,95 @@
+service: yt-transcribe
+frameworkVersion: '4'
+
+custom:
+  pythonRequirements:
+    dockerizePip: true
+    fileName: requirements.txt
+
+provider:
+  name: aws
+  runtime: python3.12
+  memorySize: 512
+  timeout: 30
+  profile: ${env:AWS_PROFILE, 'papasan'}
+  region: ${env:AWS_REGION, 'us-east-1'}
+  stage: ${opt:stage, 'production'}
+  stackName: ${env:STACK_NAME, 'ServerlessYtTranscribe'}
+  environment:
+    BUCKET: ${env:BUCKET}
+    SES_FROM: ${env:SES_FROM}
+    STATE_MACHINE_ARN: ${env:STATE_MACHINE_ARN, ''}
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:GetObject
+            - s3:ListBucket
+          Resource:
+            - arn:aws:s3:::${env:BUCKET}
+            - arn:aws:s3:::${env:BUCKET}/*
+        - Effect: Allow
+          Action:
+            - ses:SendEmail
+            - ses:SendRawEmail
+          Resource: "*"
+        - Effect: Allow
+          Action:
+            - states:StartExecution
+            - states:DescribeExecution
+            - states:ListExecutions
+            - states:SendTaskSuccess
+            - states:SendTaskFailure
+          Resource: "*"
+
+  ecr:
+    images:
+      fetchcaptions:
+        path: src/fetch_captions
+
+functions:
+  resolveInput:
+    handler: src/resolve_input.handler
+
+  checkCaptions:
+    handler: src/check_captions.handler
+
+  extractText:
+    handler: src/extract_text.handler
+    timeout: 60
+
+  formatForChatGPT:
+    handler: src/format_chatgpt.handler
+
+  emailNotification:
+    handler: src/email_notification.handler
+
+  # Optional: audio transcription fallback via AWS Transcribe
+  transcribeAudio:
+    handler: src/transcribe_audio.handler
+    timeout: 900
+    memorySize: 2048
+
+  # Heavy step: yt-dlp in a Lambda container image
+  fetchCaptions:
+    image:
+      name: fetchcaptions
+      command:
+        - app.handler
+    timeout: 900
+    memorySize: 2048
+
+stepFunctions:
+  stateMachines:
+    pipeline:
+      name: yt-transcribe-pipeline-${self:provider.stage}
+      definition: ${file(stepfn.asl.json)}
+
+plugins:
+  - serverless-step-functions
+  - serverless-python-requirements
+
+

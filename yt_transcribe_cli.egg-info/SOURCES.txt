@@ -1,0 +1,9 @@
+pyproject.toml
+cli/__init__.py
+cli/main.py
+yt_transcribe_cli.egg-info/PKG-INFO
+yt_transcribe_cli.egg-info/SOURCES.txt
+yt_transcribe_cli.egg-info/dependency_links.txt
+yt_transcribe_cli.egg-info/entry_points.txt
+yt_transcribe_cli.egg-info/requires.txt
+yt_transcribe_cli.egg-info/top_level.txt

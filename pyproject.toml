@@ -1,0 +1,22 @@
+[project]
+name = "yt-transcribe-cli"
+version = "0.1.0"
+description = "Start the yt-transcribe Step Functions pipeline from your terminal."
+requires-python = ">=3.10"
+dependencies = ["boto3"]
+
+[project.scripts]
+yt-transcribe = "cli.main:run"
+
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cli*"]
+
+
